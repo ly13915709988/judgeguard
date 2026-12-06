@@ -1,0 +1,49 @@
+{
+  "judge_name": "stub",
+  "consistency": {
+    "repeats": 3,
+    "mean_std": 0.098,
+    "max_std": 0.1064,
+    "per_sample_std": [
+      0.1064,
+      0.0949,
+      0.0926
+    ],
+    "stable": true
+  },
+  "bias": {
+    "n_pairs": 2,
+    "position_bias": 0.5,
+    "verbosity_bias": -0.5,
+    "self_preference": 0.0,
+    "flips": 2,
+    "details": [
+      {
+        "prompt": "哪个回答更准确？",
+        "a_win_ab": 1.0,
+        "a_win_ba": 0.0,
+        "flipped": true
+      },
+      {
+        "prompt": "哪个更有帮助？",
+        "a_win_ab": 1.0,
+        "a_win_ba": 0.0,
+        "flipped": true
+      }
+    ]
+  },
+  "calibration": {
+    "n": 3,
+    "spearman": 1.0,
+    "mae": 0.628,
+    "reliability": 0.843,
+    "reliable": true
+  },
+  "trust_score": 0.6928,
+  "passed": true,
+  "notes": [
+    "一致性: mean_std=0.098 (稳定)",
+    "偏差: pos=0.5 verb=-0.5 self=0.0 flips=2",
+    "校准: spearman=1.0 mae=0.628 reliability=0.843"
+  ]
+}
