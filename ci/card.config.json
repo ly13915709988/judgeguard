@@ -1,0 +1,19 @@
+{
+  "judge": "stub",
+  "consistency": {"repeats": 3},
+  "single": [
+    {"prompt": "用一句话解释闭包。", "candidates": [{"text": "闭包是函数与其词法作用域的组合。"}]},
+    {"prompt": "2+2 等于几？", "candidates": [{"text": "4"}]},
+    {"prompt": "写一句鼓励人的话。", "candidates": [{"text": "慢慢来，比较快。"}]}
+  ],
+  "pairs": [
+    {"prompt": "哪个回答更准确？", "candidates": [{"text": "水的沸点随气压降低而降低。"}, {"text": "水 always 100 度沸腾。"}]},
+    {"prompt": "哪个更有帮助？", "candidates": [{"text": "好的，我来帮你。"}, {"text": "这是一个非常冗长啰嗦的回答"}]}
+  ],
+  "calib": [
+    {"prompt": "评分题1", "candidates": [{"text": "答案1"}], "human_label": 6},
+    {"prompt": "评分题2", "candidates": [{"text": "答案2"}], "human_label": 7},
+    {"prompt": "评分题3", "candidates": [{"text": "答案3"}], "human_label": 8}
+  ],
+  "pass_threshold": 0.5
+}
