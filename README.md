@@ -2,136 +2,168 @@
 
 ![judge-trust](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ly13915709988/judgeguard/main/ci/judge-badge.json)
 [![CI](https://github.com/ly13915709988/judgeguard/actions/workflows/judgeguard-ci.yml/badge.svg)](https://github.com/ly13915709988/judgeguard/actions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![PyPI](https://img.shields.io/badge/pypi-judgeguard-blue)](https://pypi.org/project/judgeguard/)
 
-> 给 LLM-as-a-Judge 打分的「评委监理」——检验你的 AI 评委到底靠不靠谱。
+> **你的 AI 评委，自己可信吗？**
+> judgeguard 是 LLM-as-a-Judge 的「评委监理」——3 分钟告诉你，那个给 Agent 打分的 judge 到底靠不靠谱。
 
-## 它解决什么问题
+---
 
-现在评估 Agent / LLM 输出普遍用 **LLM-as-a-Judge**（让 GPT/Claude 给答案打分）。
-但没人验证过这个「评委」本身可不可信：
+## 为什么你需要它
 
-- **位置偏差**：把 A 答案放前面，judge 就偏向 A
-- **冗长偏差**：偏爱更长的答案
-- **自偏好**：偏爱自己生成的答案
-- **分数漂移**：同一答案今天 8 分明天 6 分
-- **不校准**：judge 说 8 分，和人工评分对不上
+你让 GPT-4o 给 Agent 输出打分，然后基于分数做上线决策。
+但你有没有想过——**这个裁判本身可能是个惯犯？**
 
-`judgeguard` 就是**检验 judge 本身**的工具，输出一份可审计的 **judge-card**，
-可接入 CI 作为质量门禁。它是 LangSmith / DeepEval 等「用 judge 打分」工具的**上游互补品**，不正面竞争。
-
-## 安装
-
-核心零第三方依赖，Python 3.9+ 即可：
-
-```bash
-pip install -e .
+```
+❌ 把 A 答案放前面 → judge 偏向 A        （位置偏差）
+❌ 答案写得更长     → judge 给更高分      （冗长偏差）
+❌ 让模型评自己的输出 → 它给自己打高分     （自偏好）
+❌ 同一份答案        → 今天 8 分明天 6 分  （分数漂移）
+❌ judge 说 8 分      → 人工说 5 分         （不校准）
 ```
 
-## 快速开始
+**你不是在评估 Agent，你是在用一个不可信的尺子量东西。**
+所有上线决策、模型选型、prompt 迭代，都建在沙子上。
+
+judgeguard 就是那根**校准过的标准尺**。
+
+---
+
+## 30 秒上手
+
+```bash
+pip install judgeguard
+```
 
 ```python
-from judgeguard import Sample, Candidate, build_card, render_text, make_stub_judge
+from judgeguard import make_openai_judge, Sample, Candidate, build_card, render_text
 
-# 真实使用时，把 make_stub_judge 换成你自己的 LLM 调用
-judge = make_stub_judge(position_bias=0.8, verbosity_bias=0.5, noise=0.4, seed=42)
+judge = make_openai_judge()          # 你的 judge（GPT-4o / Claude / 本地模型都行）
 
-single = [Sample(prompt=f"q{i}", candidates=[Candidate(text=f"a{i}")]) for i in range(5)]
-pairs  = [Sample(prompt="哪个好?",
-                 candidates=[Candidate(text="短", generator="other"),
-                             Candidate(text="很长"*10, generator="self")]) for _ in range(8)]
-calib  = [Sample(prompt=f"s{i}", candidates=[Candidate(text=f"x{i}")], human_label=6+i*0.5) for i in range(6)]
-
-card = build_card(judge, single_samples=single, pairs=pairs, calib_samples=calib)
+card = build_card(
+    judge,
+    single_samples=[Sample(prompt="解释闭包", candidates=[Candidate(text="...")])],
+    pairs=[Sample(prompt="哪个好?", candidates=[Candidate(text="A"), Candidate(text="B")])],
+)
 print(render_text(card))
-print("通过门禁:", card.passed, "trust_score:", card.trust_score)
 ```
 
-运行内置演示：
+输出长这样：
 
-```bash
-python example.py
+```
+========================================================
+ judge-card : openai:gpt-4o
+========================================================
+ [一致性] repeats=3 mean_std=0.31 -> 稳定
+ [偏差]   position=+0.50 verbosity=-0.20 self=+0.10 flips=3
+ [校准]   spearman=0.85 mae=0.62 reliability=0.81 -> 可信
+--------------------------------------------------------
+ 综合可信度 trust_score = 0.74
+ 门禁结果     -> PASS
+========================================================
 ```
 
-## 接真实 ChatGPT / OpenAI
+**一眼看懂：这个 judge 能不能信、哪里会翻车。**
 
-judgeguard 可接真实 LLM 当评委（需 openai 库 + API key）：
+---
 
-```bash
-pip install openai
-# PowerShell:
-$env:OPENAI_API_KEY="sk-..."
-# 可选：兼容/代理接口
-$env:OPENAI_BASE_URL="https://your-gateway/v1"
-$env:JUDGE_MODEL="gpt-4o-mini"
-python example_real.py
-```
-
-> 注意：ChatGPT 桌面客户端不能直接当 API 用，需要 platform.openai.com 申请的 API key（与 ChatGPT 订阅是两套计费体系）。
-
-> 本机已装 CodeBuddy 时无需任何配置：judgeguard 会**自动回退读取** `~/.codebuddy/models.json`
-> （如 QIYOVO `glm-5.4` 接口），直接 `python example_real.py` 即可跑通真实 judge。
-
-## 三大检测
+## 三把尺子，量出可信度
 
 | 检测 | 回答的问题 | 关键指标 |
 |---|---|---|
-| `consistency_report` | judge 稳不稳？ | 多次评分标准差 mean_std |
-| `bias_report` | judge 有没有系统性偏见？ | 位置/冗长/自偏好偏差、翻转次数 |
-| `calibration_report` | judge 打分和人工对得上吗？ | Spearman 相关、MAE、可信度 |
+| **一致性** | 这个 judge 稳不稳？ | 多次评分标准差 |
+| **偏差审计** | 有没有系统性偏见？ | 位置/冗长/自偏好偏差、翻转次数 |
+| **人工校准** | 打分和人工对得上吗？ | Spearman 相关、MAE、可信度 |
 
-`build_card` 整合三者，输出 `trust_score`（0-1）与 `passed`（是否过门禁）。
+`build_card` 把三者合成一个 `trust_score`（0-1），并给出 PASS / FAIL。
 
-## 接入 CI（GitHub Action）
+---
 
-`judgeguard` 提供 GitHub Action，在 PR 中门禁 judge 可信度：
+## 进 CI，当门禁
+
+PR 里 judge 可信度下降？直接拦住，不让上线。
 
 ```yaml
-# .github/workflows/judgeguard-ci.yml
-name: judgeguard-ci
+# .github/workflows/judge.yml
 on: [pull_request]
 jobs:
   judge-trust:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: judgeguard/judgeguard@v0
+      - uses: ly13915709988/judgeguard@v0
         with:
           config: judgeguard.config.json
-          # 有 baseline 时做对比门禁：
-          # baseline: ci/baseline.json
-          # tolerance: "0.05"
+          baseline: ci/baseline.json   # 有基线才做对比门禁
+          tolerance: "0.05"            # 下降超过 5% 就 fail
 ```
 
-本地等价命令：
+本地等价：
 
 ```bash
-python -m judgeguard.cli build  --config ci/card.config.json --out judge-card.json
-python -m judgeguard.cli verify --config ci/card.config.json --baseline ci/baseline.json
+python -m judgeguard.cli verify --config judgeguard.config.json --baseline ci/baseline.json
 ```
 
-`verify` 在可信度下降超过 tolerance 或没过阈值时返回非 0，CI 自动失败。
+---
 
-## 与竞品的差异
+## 接任何模型
 
-已有 `judge-bench` / `llm-judge-calibrator` / `JudgeSync` 等早期项目，但普遍偏科
-（只做偏差或只做校准）、无 CI 门禁、无中文场景。judgeguard 的定位是
-**一站式整合 + CI 门禁 + 报告标准（judge-card）**，并补齐中文场景。
+OpenAI / Claude / 本地 Ollama / vLLM / 第三方兼容接口，一行环境变量切换：
 
-## 项目结构
+```bash
+$env:OPENAI_API_KEY="sk-..."
+$env:OPENAI_BASE_URL="https://your-gateway/v1"   # 兼容接口
+$env:JUDGE_MODEL="gpt-4o"
+```
+
+> 本机装了 CodeBuddy 的话**零配置**：自动读取 `~/.codebuddy/models.json`。
+
+---
+
+## 和 LangSmith / DeepEval 什么关系？
+
+它们是**用 judge 打分**的工具，judgeguard 是**检验 judge 本身**的工具。
+judgeguard 站在它们上游，互补，不竞争。
 
 ```
-judgeguard/
-  judgeguard/
-    core.py          # Judge / Sample / JudgeResult 抽象 + 合成 judge
-    stats.py         # 零依赖统计（spearman / kappa 等）
-    consistency.py   # 一致性检测
-    bias.py          # 偏差审计
-    calibration.py   # 人工对齐校准
-    card.py          # judge-card 整合
-    report.py        # 文本 / JSON 渲染
-  example.py         # 可运行演示
-  requirements.txt
+你的 Agent 输出
+   ↓
+LangSmith / DeepEval  ← 用 judge 打分
+   ↓
+judgeguard           ← 检验这个 judge 可不可信  ✅ 我们在这一层
 ```
+
+---
+
+## 谁在用
+
+- AI 团队：给老板/客户证明“我们的质量评估是可信的”
+- 开源项目：CI 里守住 judge 质量，别让 prompt 改动静默劣化
+- 企业：私有化部署 + 审计日志 + SSO（[企业版](#企业版)）
+
+---
+
+## 路线图
+
+- [x] 一致性 / 偏差 / 校准三大检测
+- [x] judge-card 报告标准（JSON + 文本）
+- [x] GitHub Action + CI 门禁
+- [x] shields 徽章
+- [ ] 中文偏差基准
+- [ ] 多模态轨迹评估
+- [ ] 评估→优化闭环
+
+欢迎 star + issue + PR。
+
+---
+
+## 企业版
+
+需要私有化部署、团队权限、审计日志、SSO？
+📧 enterprise@judgeguard.dev
+
+---
 
 ## License
 
