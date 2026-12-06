@@ -1,0 +1,53 @@
+name: "judgeguard"
+description: "给 LLM-as-a-Judge 打分的评委监理：在 CI 中门禁 judge 可信度"
+author: "judgeguard"
+
+branding:
+  icon: "check-circle"
+  color: "purple"
+
+inputs:
+  config:
+    description: "judge-card 配置 JSON 路径"
+    required: true
+    default: "judgeguard.config.json"
+  baseline:
+    description: "baseline judge-card JSON 路径（verify 模式需要）"
+    required: false
+    default: ""
+  tolerance:
+    description: "verify 模式允许的可信度下降容忍值"
+    required: false
+    default: "0.05"
+  out:
+    description: "输出的 judge-card JSON 路径"
+    required: false
+    default: "judge-card.json"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install judgeguard
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install judgeguard
+
+    - name: Build & gate judge-card
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.baseline }}" ]; then
+          python -m judgeguard.cli verify \
+            --config "${{ inputs.config }}" \
+            --baseline "${{ inputs.baseline }}" \
+            --tolerance "${{ inputs.tolerance }}"
+        else
+          python -m judgeguard.cli build \
+            --config "${{ inputs.config }}" \
+            --out "${{ inputs.out }}"
+        fi
