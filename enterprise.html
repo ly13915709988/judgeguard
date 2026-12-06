@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>judgeguard 企业版 — 你的 AI 评委，可信吗？</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --card: #14141c;
+    --border: #262633;
+    --text: #e8e8f0;
+    --muted: #8888a0;
+    --accent: #7c5cff;
+    --accent2: #00d4a0;
+    --danger: #ff5c7c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; background: rgba(10,10,15,.85);
+    backdrop-filter: blur(12px); z-index: 100;
+  }
+  nav .container { display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-weight: 800; font-size: 20px; letter-spacing: -.5px; }
+  .logo span { color: var(--accent); }
+  .nav-links a { color: var(--muted); text-decoration: none; margin-left: 28px; font-size: 14px; }
+  .nav-links a:hover { color: var(--text); }
+
+  /* Hero */
+  .hero { padding: 100px 0 80px; text-align: center; position: relative; }
+  .hero::before {
+    content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(124,92,255,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-block; padding: 6px 14px; border-radius: 999px;
+    background: rgba(124,92,255,.12); border: 1px solid rgba(124,92,255,.3);
+    color: var(--accent); font-size: 13px; font-weight: 600; margin-bottom: 24px;
+  }
+  h1 {
+    font-size: clamp(36px, 6vw, 64px); font-weight: 800; letter-spacing: -2px;
+    line-height: 1.1; margin-bottom: 20px;
+    background: linear-gradient(135deg, #fff 0%, #a0a0c0 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p.sub {
+    font-size: clamp(16px, 2vw, 20px); color: var(--muted);
+    max-width: 640px; margin: 0 auto 36px;
+  }
+  .cta-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 14px 28px; border-radius: 10px; font-weight: 700; font-size: 15px;
+    text-decoration: none; transition: all .2s; display: inline-block;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #6a4aff; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,92,255,.4); }
+  .btn-ghost { border: 1px solid var(--border); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  /* Pain points */
+  .pain { padding: 60px 0; }
+  .pain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 40px; }
+  .pain-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 24px; transition: all .2s;
+  }
+  .pain-card:hover { border-color: var(--danger); transform: translateY(-3px); }
+  .pain-card .icon { font-size: 28px; margin-bottom: 12px; }
+  .pain-card h3 { font-size: 16px; margin-bottom: 8px; }
+  .pain-card p { font-size: 14px; color: var(--muted); }
+
+  /* Features */
+  .features { padding: 80px 0; }
+  .section-title { text-align: center; margin-bottom: 48px; }
+  .section-title h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+  .section-title p { color: var(--muted); font-size: 16px; }
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .feat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 30px; transition: all .2s;
+  }
+  .feat:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .feat .num { color: var(--accent); font-weight: 800; font-size: 14px; margin-bottom: 10px; }
+  .feat h3 { font-size: 20px; margin-bottom: 10px; }
+  .feat p { color: var(--muted); font-size: 15px; }
+
+  /* Enterprise */
+  .enterprise { padding: 80px 0; }
+  .ent-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 768px) { .ent-grid { grid-template-columns: 1fr; } }
+  .ent-list { list-style: none; }
+  .ent-list li {
+    padding: 14px 0; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px; font-size: 15px;
+  }
+  .ent-list li::before { content: '✓'; color: var(--accent2); font-weight: 800; }
+  .ent-card {
+    background: linear-gradient(135deg, rgba(124,92,255,.08), rgba(0,212,160,.05));
+    border: 1px solid rgba(124,92,255,.25); border-radius: 20px; padding: 40px;
+  }
+  .ent-card h3 { font-size: 24px; margin-bottom: 8px; }
+  .ent-card .price { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+  .ent-card .btn { width: 100%; text-align: center; }
+
+  /* Footer */
+  footer { padding: 40px 0; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 14px; }
+  footer a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo">judge<span>guard</span></div>
+    <div class="nav-links">
+      <a href="#pain">痛点</a>
+      <a href="#features">能力</a>
+      <a href="#enterprise">企业版</a>
+      <a href="https://github.com/ly13915709988/judgeguard">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="badge">企业级 LLM Judge 可信度治理</span>
+    <h1>你的 AI 评委，<br>自己可信吗？</h1>
+    <p class="sub">
+      你让 GPT-4o 给 Agent 输出打分，然后基于分数做上线决策。<br>
+      但那个裁判本身，可能是个惯犯。judgeguard 企业版帮你把住这道关。
+    </p>
+    <div class="cta-row">
+      <a href="#enterprise" class="btn btn-primary">预约演示</a>
+      <a href="https://github.com/ly13915709988/judgeguard" class="btn btn-ghost">开源版 →</a>
+    </div>
+  </div>
+</header>
+
+<section id="pain" class="pain">
+  <div class="container">
+    <div class="section-title">
+      <h2>这些场景，你中了几个？</h2>
+      <p>每个都是真金白银的教训</p>
+    </div>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="icon">🎯</div>
+        <h3>位置偏差</h3>
+        <p>把 A 答案放前面，judge 就偏向 A。换序后结论翻转。</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">📏</div>
+        <h3>冗长偏差</h3>
+        <p>答案写得更长，judge 就给更高分——哪怕更长的是废话。</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">🪞</div>
+        <h3>自偏好</h3>
+        <p>让模型评自己的输出，它给自己打高分。</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">🎢</div>
+        <h3>分数漂移</h3>
+        <p>同一份答案，今天 8 分明天 6 分，无法复现。</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">📊</div>
+        <h3>不校准</h3>
+        <p>judge 说 8 分，人工说 5 分。你信谁？</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">💸</div>
+        <h3>决策建在沙子上</h3>
+        <p>上线、选型、prompt 迭代，全建在不可信的尺子上。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" class="features">
+  <div class="container">
+    <div class="section-title">
+      <h2>三把尺子，量出可信度</h2>
+      <p>开源版同款能力，企业版加固</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="num">01 / CONSISTENCY</div>
+        <h3>一致性检测</h3>
+        <p>同一批样本让 judge 重复评 N 次，算分数标准差。告诉你这个裁判稳不稳。</p>
+      </div>
+      <div class="feat">
+        <div class="num">02 / BIAS AUDIT</div>
+        <h3>偏差审计</h3>
+        <p>交换顺序、对比长短、检查自评，三类系统性偏见一次扫清，并给出翻转次数。</p>
+      </div>
+      <div class="feat">
+        <div class="num">03 / CALIBRATION</div>
+        <h3>人工对齐校准</h3>
+        <p>用一批人工标注，算 judge 分与人工分的 Spearman 相关和 MAE，给出可信度分。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="enterprise" class="enterprise">
+  <div class="container">
+    <div class="ent-grid">
+      <div>
+        <div class="section-title" style="text-align:left; margin-bottom:24px;">
+          <h2>企业版</h2>
+          <p>开源版引流，企业版承接。为合规与规模化而生。</p>
+        </div>
+        <ul class="ent-list">
+          <li>私有化部署，数据不出内网</li>
+          <li>团队权限与角色管理</li>
+          <li>审计日志，一键导出合规报告</li>
+          <li>SSO / LDAP 集成</li>
+          <li>中文偏差基准与行业模板</li>
+          <li>专属技术支持与 SLA</li>
+          <li>评估→优化闭环定制</li>
+        </ul>
+      </div>
+      <div class="ent-card">
+        <h3>预约 1 对 1 演示</h3>
+        <p class="price">30 分钟，带你的真实 judge 跑一遍</p>
+        <a href="mailto:enterprise@judgeguard.dev?subject=预约 judgeguard 企业版演示" class="btn btn-primary">📧 enterprise@judgeguard.dev</a>
+        <p style="margin-top:16px; font-size:13px; color:var(--muted); text-align:center;">
+          或加微信：judgeguard
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>judgeguard — 给 LLM-as-a-Judge 打分的评委监理</p>
+    <p style="margin-top:8px;">
+      <a href="https://github.com/ly13915709988/judgeguard">GitHub</a> ·
+      <a href="mailto:enterprise@judgeguard.dev">enterprise@judgeguard.dev</a> ·
+      MIT License
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
