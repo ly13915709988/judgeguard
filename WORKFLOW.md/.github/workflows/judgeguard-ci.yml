@@ -1,0 +1,11 @@
+name: judgeguard-ci
+on: [pull_request]
+jobs:
+  judge-trust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ly13915709988/judgeguard@v0
+        with:
+          config: ci/card.config.json
+          out: judge-card.json
