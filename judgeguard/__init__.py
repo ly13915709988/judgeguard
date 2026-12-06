@@ -18,6 +18,25 @@ from .calibration import calibration_report
 from .card import JudgeCard, build_card
 from .report import render_text, render_json
 from .badge import badge_endpoint, render_endpoint_json, render_svg
+from .cn_bench import (
+    make_cn_stub_judge,
+    CN_BIAS_PAIRS,
+    CN_CALIB_SAMPLES,
+    CN_SINGLE_SAMPLES,
+)
+from .trajectory import (
+    TrajectoryStep,
+    Trajectory,
+    TrajectoryReport,
+    trajectory_report,
+    batch_trajectory_report,
+)
+from .optimize import (
+    OptimizationAction,
+    OptimizationPlan,
+    suggest_optimizations,
+    route_model,
+)
 
 # 真实 LLM judge 需要 openai 库，按可选依赖处理
 try:
@@ -42,6 +61,19 @@ __all__ = [
     "badge_endpoint",
     "render_endpoint_json",
     "render_svg",
+    "make_cn_stub_judge",
+    "CN_BIAS_PAIRS",
+    "CN_CALIB_SAMPLES",
+    "CN_SINGLE_SAMPLES",
+    "TrajectoryStep",
+    "Trajectory",
+    "TrajectoryReport",
+    "trajectory_report",
+    "batch_trajectory_report",
+    "OptimizationAction",
+    "OptimizationPlan",
+    "suggest_optimizations",
+    "route_model",
 ]
 
 if make_openai_judge is not None:
