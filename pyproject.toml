@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "judgeguard"
+version = "0.1.0"
+description = "给 LLM-as-a-Judge 打分的评委监理：检验 judge 的一致性、偏差与人工对齐校准"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "judgeguard" }]
+keywords = ["llm", "evaluation", "llm-as-a-judge", "testing", "calibration"]
+dependencies = []
+
+[project.optional-dependencies]
+rich = ["scipy>=1.11"]
+
+[tool.setuptools.packages.find]
+include = ["judgeguard*"]
