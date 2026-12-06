@@ -174,6 +174,7 @@ judgeguard           ← 检验这个 judge 可不可信  ✅ 我们在这一层
 | ☕ 咖啡 | $5/月 | 你的名字进 README 致谢 |
 | 🚀 支持者 | $20/月 | 优先 issue 响应 + 你的 logo 上 README |
 | 🏢 企业赞助 | $100/月 | 私有化部署咨询 1 小时 + 企业版折扣 |
+👉 [Open Collective](https://opencollective.com/li-yong)
 
 👉 [GitHub Sponsors](https://github.com/sponsors/ly13915709988)
 
