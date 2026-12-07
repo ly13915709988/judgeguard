@@ -8,10 +8,28 @@ version = "0.1.0"
 description = "给 LLM-as-a-Judge 打分的评委监理：检验 judge 的一致性、偏差与人工对齐校准"
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
-authors = [{ name = "judgeguard" }]
+license = "MIT"
+authors = [{ name = "ly13915709988", email = "ly13915709988@users.noreply.github.com" }]
 keywords = ["llm", "evaluation", "llm-as-a-judge", "testing", "calibration"]
-dependencies = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Homepage = "https://github.com/ly13915709988/judgeguard"
+Repository = "https://github.com/ly13915709988/judgeguard"
+Issues = "https://github.com/ly13915709988/judgeguard/issues"
+
+[project.scripts]
+judgeguard = "judgeguard.cli:main"
 
 [project.optional-dependencies]
 rich = ["scipy>=1.11"]
