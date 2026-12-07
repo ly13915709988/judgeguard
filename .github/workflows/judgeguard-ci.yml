@@ -1,0 +1,50 @@
+name: judgeguard-ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  judge-trust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 首次：生成 baseline（提交到仓库后，后续 PR 走 verify）
+      - name: Build baseline judge-card
+        uses: ./  # 使用本仓库的 action
+        with:
+          config: ci/card.config.json
+          out: judge-card.json
+
+      - name: Upload judge-card
+        uses: actions/upload-artifact@v4
+        with:
+          name: judge-card
+          path: judge-card.json
+
+      # 生成 shields 徽章并上传（用于 README 展示 / 托管）
+      - name: Generate badge
+        uses: ./
+        with:
+          config: ci/card.config.json
+          out: judge-card.json
+      - name: Render badge
+        run: |
+          python -m judgeguard.cli badge --card judge-card.json --endpoint judge-badge.json --svg judge-badge.svg
+      - name: Upload badge
+        uses: actions/upload-artifact@v4
+        with:
+          name: judge-badge
+          path: |
+            judge-badge.json
+            judge-badge.svg
+
+      # 若仓库已有 baseline，取消下面注释做门禁对比：
+      # - name: Gate against baseline
+      #   uses: ./
+      #   with:
+      #     config: ci/card.config.json
+      #     baseline: ci/baseline.json
+      #     tolerance: "0.05"

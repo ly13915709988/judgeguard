@@ -143,7 +143,6 @@ judgeguard           ← 检验这个 judge 可不可信  ✅ 我们在这一层
 - 企业：私有化部署 + 审计日志 + SSO（[企业版](#企业版)）
 
 ---
-> 📝 掘金长文：https://juejin.cn/post/7715642495338512434
 
 ## 路线图
 
@@ -163,6 +162,20 @@ judgeguard           ← 检验这个 judge 可不可信  ✅ 我们在这一层
 
 需要私有化部署、团队权限、审计日志、SSO？
 📧 enterprise@judgeguard.dev
+
+---
+
+## 赞助
+
+如果 judgeguard 帮你省了排查 judge 的时间，请考虑赞助：
+
+| 档位 | 价格 | 回报 |
+|---|---|---|
+| ☕ 咖啡 | $5/月 | 你的名字进 README 致谢 |
+| 🚀 支持者 | $20/月 | 优先 issue 响应 + 你的 logo 上 README |
+| 🏢 企业赞助 | $100/月 | 私有化部署咨询 1 小时 + 企业版折扣 |
+
+👉 [GitHub Sponsors](https://github.com/sponsors/ly13915709988)
 
 ---
 
