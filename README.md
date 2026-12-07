@@ -1,8 +1,8 @@
 # judgeguard
 
 ![judge-trust](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ly13915709988/judgeguard/main/ci/judge-badge.json)
-[![CI](https://github.com/ly13915709988/judgeguard/actions/workflows/judgeguard-ci.yml/badge.svg)](https://github.com/ly13915709988/judgeguard/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/ly13915709988/judgeguard/actions/workflows/ci.yml/badge.svg)](https://github.com/ly13915709988/judgeguard/actions)
 [![PyPI](https://img.shields.io/badge/pypi-judgeguard-blue)](https://pypi.org/project/judgeguard/)
 
 > **你的 AI 评委，自己可信吗？**
@@ -68,6 +68,17 @@ print(render_text(card))
 
 ---
 
+## 安装与测试
+
+```bash
+pip install judgeguard          # PyPI
+# 或从源码
+git clone https://github.com/ly13915709988/judgeguard.git
+cd judgeguard
+python -m pip install -e .
+python -m unittest discover -s tests
+```
+
 ## 三把尺子，量出可信度
 
 | 检测 | 回答的问题 | 关键指标 |
@@ -92,7 +103,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ly13915709988/judgeguard@v0.2.0
+      - uses: ly13915709988/judgeguard@v0.1.0
         with:
           config: judgeguard.config.json
           baseline: ci/baseline.json   # 有基线才做对比门禁
