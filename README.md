@@ -92,7 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ly13915709988/judgeguard@v0
+      - uses: ly13915709988/judgeguard@v0.2.0
         with:
           config: judgeguard.config.json
           baseline: ci/baseline.json   # 有基线才做对比门禁
