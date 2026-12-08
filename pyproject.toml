@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "judgeguard"
-version = "0.1.0"
+version = "0.1.1"
 description = "给 LLM-as-a-Judge 打分的评委监理：检验 judge 的一致性、偏差与人工对齐校准"
 readme = "README.md"
 requires-python = ">=3.9"
